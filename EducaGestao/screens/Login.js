@@ -3,9 +3,9 @@ import { SafeAreaView, ScrollView, StatusBar, Text, TextInput, TouchableOpacity,
 import { colors, styles } from '../styles';
 
 const perfis = [
-  { perfil: 'Professor', nome: 'Letícia Almeida', email: 'leticia@educagestao.demo', iniciais: 'LA' },
-  { perfil: 'Coordenador', nome: 'Cláudia Mendes', email: 'coordenacao@educagestao.demo', iniciais: 'CM' },
-  { perfil: 'Gestor', nome: 'Paulo Ribeiro', email: 'gestor@educagestao.demo', iniciais: 'PR' },
+  { perfil: 'Professor', nome: 'Letícia Aguiar', email: 'leticia@educagestao.demo', iniciais: 'LA' },
+  { perfil: 'Facilitador', nome: 'Karla Úchoa', email: 'coordenacao@educagestao.demo', iniciais: 'CM' },
+  { perfil: 'Coordenadora', nome: 'Iranete', email: 'gestor@educagestao.demo', iniciais: 'PR' },
 ];
 
 export function Login({ onEntrar, tema, onAlternarTema, erroPreferencia }) {
