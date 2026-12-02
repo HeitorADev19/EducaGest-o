@@ -47,7 +47,7 @@ export function Calendario({ dados, usuario, atualizar }) {
   const [anoFiltro, setAnoFiltro] = useState('');
   const [secaoFiltro, setSecaoFiltro] = useState('');
   const [turnoFiltro, setTurnoFiltro] = useState('');
-  const gestor = usuario.perfil === 'Gestor';
+  const gestor = usuario.perfil === 'Gestor' || usuario.perfil === 'Diretor';
   const turmas = [...(dados.turmas || [])].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR', { numeric: true }));
   const anos = [...new Set(turmas.map((turma) => decomporTurma(turma).ano))]
     .filter((ano) => ano !== 'outras')
@@ -56,10 +56,12 @@ export function Calendario({ dados, usuario, atualizar }) {
     .filter((secao) => secao === 'A' || secao === 'B')
     .sort();
   const temOutrasTurmas = turmas.some((turma) => decomporTurma(turma).ano === 'outras');
-  const opcoesAno = [{ label: 'Todos os anos', value: '' }, ...anos.map((ano) => ({ label: `${ano}º Ano`, value: ano }))];
-  const opcoesSecao = [{ label: 'Todas', value: '' }, ...secoes.map((secao) => ({ label: secao, value: secao })), ...(temOutrasTurmas ? [{ label: 'Outras', value: 'outras' }] : [])];
-  const opcoesTurno = [{ label: 'Todos os turnos', value: '' }, ...['Manhã', 'Tarde'].map((turno) => ({ label: turno, value: turno }))];
+  const opcoesAno = anos.map((ano) => ({ label: `${ano}º Ano`, value: ano }));
+  const opcoesSecao = [...secoes.map((secao) => ({ label: secao, value: secao })), ...(temOutrasTurmas ? [{ label: 'Outras', value: 'outras' }] : [])];
+  const opcoesTurno = ['Manhã', 'Tarde'].map((turno) => ({ label: turno, value: turno }));
   const temFiltroTurma = Boolean(anoFiltro || secaoFiltro || turnoFiltro);
+  const filtrosTurmaCompletos = Boolean(anoFiltro && secaoFiltro && turnoFiltro);
+  const podeExibirHorario = filtrosTurmaCompletos;
   const correspondeSecao = (partes, secao) => !secao || (secao === 'outras' ? partes.ano === 'outras' : partes.secao === secao);
   const nomesTurmasFiltradas = new Set(turmas.filter((turma) => {
     const partes = decomporTurma(turma);
@@ -73,20 +75,20 @@ export function Calendario({ dados, usuario, atualizar }) {
     ...dados.planejamentos.map((plano) => plano.professor),
     ...(dados.horariosAula || []).map((horario) => horario.professor),
   ])].sort((a, b) => a.localeCompare(b, 'pt-BR'));
-  const opcoesProfessor = [{ label: 'Todos os professores', value: '' }, ...professores.map((nome) => ({ label: nome, value: nome }))];
+  const opcoesProfessor = professores.map((nome) => ({ label: nome, value: nome }));
   const opcoesProfessorAula = [{ label: 'Selecione um professor', value: '' }, ...professores.map((nome) => ({ label: nome, value: nome }))];
   const opcoesTurmaAula = turmas.map((turma) => ({ label: `${turma.nome} · ${turma.turno || decomporTurma(turma).turno}`, value: turma.nome }));
   const opcoesDiaAula = diasDaSemanaLongos.slice(1, 6).map((dia, indice) => ({ label: dia, value: indice + 1 }));
   const coresPorProfessor = Object.fromEntries(professores.map((nome, indice) => [nome, coresProfessores[indice % coresProfessores.length]]));
-  const aulas = dados.planejamentos
+  const aulas = (podeExibirHorario ? dados.planejamentos : [])
     .filter((plano) => (!professorFiltro || plano.professor === professorFiltro)
       && correspondeTurma(plano.turma))
     .sort((a, b) => a.data.localeCompare(b.data) || a.horario.localeCompare(b.horario));
-  const horariosSemana = (dados.horariosAula || [])
+  const horariosSemana = (podeExibirHorario ? dados.horariosAula || [] : [])
     .filter((horario) => (!professorFiltro || horario.professor === professorFiltro)
       && correspondeTurma(horario.turma))
     .sort((a, b) => a.horario.localeCompare(b.horario) || a.diaSemana - b.diaSemana);
-  const horariosDaGrade = professorFiltro ? horariosSemana : [];
+  const horariosDaGrade = horariosSemana;
   const faixasDeHorario = [...new Set(horariosDaGrade.map((horario) => horario.horario))].sort();
   const aulasPorData = aulas.reduce((grupos, aula) => {
     grupos[aula.data] = [...(grupos[aula.data] || []), aula];
@@ -195,6 +197,13 @@ export function Calendario({ dados, usuario, atualizar }) {
             return partes.ano === anoFiltro && correspondeSecao(partes, secaoFiltro) && partes.turno === valor;
           })) setSecaoFiltro('');
         }} />
+        {(anoFiltro || secaoFiltro || turnoFiltro || professorFiltro) && <TouchableOpacity
+          accessibilityRole="button"
+          onPress={() => { setAnoFiltro(''); setSecaoFiltro(''); setTurnoFiltro(''); setProfessorFiltro(''); }}
+          style={{ alignSelf: 'flex-end', paddingVertical: 6, paddingHorizontal: 8, marginBottom: 8 }}
+        >
+          <Text style={{ color: colors.blue, fontSize: 12, fontWeight: '700' }}>Limpar filtros</Text>
+        </TouchableOpacity>}
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 12 }}>
           <TouchableOpacity accessibilityRole="button" accessibilityLabel="Mês anterior" onPress={() => navegarMes(-1)} style={{ padding: 8 }}>
             <Text style={{ color: colors.blue, fontSize: 22, fontWeight: '700' }}>‹</Text>
@@ -254,8 +263,8 @@ export function Calendario({ dados, usuario, atualizar }) {
         ))}
         <SeletorCompacto label="Professor" value={professorFiltro} opcoes={opcoesProfessor} onChange={setProfessorFiltro} />
       </View>
-      <Text style={styles.sectionTitle}>Planejamentos para {formatarData(dataSelecionada)}</Text>
-      {aulasDoDia.length ? aulasDoDia.map((aula) => (
+      {podeExibirHorario && <Text style={styles.sectionTitle}>Planejamentos para {formatarData(dataSelecionada)}</Text>}
+      {podeExibirHorario && (aulasDoDia.length ? aulasDoDia.map((aula) => (
         <View key={aula.id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: coresPorProfessor[aula.professor] }]}>
           <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
             <Text style={{ color: colors.blue, fontSize: 20, fontWeight: '800', width: 72 }}>{aula.horario}</Text>
@@ -265,14 +274,12 @@ export function Calendario({ dados, usuario, atualizar }) {
             </View>
           </View>
         </View>
-      )) : <View style={styles.empty}><Text style={styles.emptyText}>Nenhum planejamento específico para esta data, turma e professor.</Text></View>}
-      <SecaoRecolhivel
-        titulo={`Horário recorrente · ${diasDaSemanaLongos[numeroDiaSelecionado]} · ${turnoFiltro || 'Todos os turnos'}`}
-        resumo={professorFiltro || 'Selecione um professor no filtro acima'}
+      )) : <View style={styles.empty}><Text style={styles.emptyText}>Nenhum planejamento específico para esta data, turma e professor.</Text></View>)}
+      {podeExibirHorario && <SecaoRecolhivel
+        titulo={`Horário recorrente · ${diasDaSemanaLongos[numeroDiaSelecionado]}`}
+        resumo={podeExibirHorario ? professorFiltro || `${horariosRecorrentesDoDia.length} aulas recorrentes` : ''}
       >
-        {!professorFiltro ? (
-          <View style={styles.empty}><Text style={styles.emptyText}>Escolha um professor no filtro do calendário para consultar os horários recorrentes.</Text></View>
-        ) : horariosRecorrentesDoDia.length ? horariosRecorrentesDoDia.map((aula) => (
+        {!podeExibirHorario ? null : horariosRecorrentesDoDia.length ? horariosRecorrentesDoDia.map((aula) => (
           <View key={aula.id} style={[styles.card, { borderLeftWidth: 4, borderLeftColor: coresPorProfessor[aula.professor] }]}>
             <View style={{ flexDirection: 'row', alignItems: 'flex-start' }}>
               <Text style={{ color: colors.blue, fontSize: 20, fontWeight: '800', width: 72 }}>{aula.horario}</Text>
@@ -296,14 +303,12 @@ export function Calendario({ dados, usuario, atualizar }) {
             ))}
           </View>
         )) : <View style={styles.empty}><Text style={styles.emptyText}>Nenhuma aula recorrente para esta data e este filtro.</Text></View>}
-      </SecaoRecolhivel>
-      <SecaoRecolhivel
-        titulo={`Horário semanal recorrente · ${turnoFiltro || 'Todos os turnos'}`}
-        resumo={professorFiltro || 'Selecione um professor no filtro acima para visualizar a grade'}
+      </SecaoRecolhivel>}
+      {podeExibirHorario && <SecaoRecolhivel
+        titulo="Horário semanal recorrente"
+        resumo={podeExibirHorario ? professorFiltro || `${horariosDaGrade.length} aulas recorrentes` : ''}
       >
-        {!professorFiltro ? (
-          <View style={styles.empty}><Text style={styles.emptyText}>Escolha um professor no filtro do calendário para ver somente os horários recorrentes dele.</Text></View>
-        ) : horariosDaGrade.length ? (
+        {!podeExibirHorario ? null : horariosDaGrade.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator>
             <View style={styles.card}>
               <View style={{ flexDirection: 'row' }}>
@@ -339,8 +344,8 @@ export function Calendario({ dados, usuario, atualizar }) {
               ))}
             </View>
           </ScrollView>
-        ) : <View style={styles.empty}><Text style={styles.emptyText}>Nenhum horário semanal para este professor e os filtros selecionados.</Text></View>}
-      </SecaoRecolhivel>
+        ) : <View style={styles.empty}><Text style={styles.emptyText}>Nenhum horário semanal para os filtros selecionados.</Text></View>}
+      </SecaoRecolhivel>}
       {gestor && <View style={styles.card}>
         <Text style={styles.sectionTitle}>Adicionar aula recorrente</Text>
         <SeletorCompacto label="Turma" value={novaAula.turma} opcoes={opcoesTurmaAula} placeholder="Selecione a turma" onChange={(turma) => setNovaAula((atual) => ({ ...atual, turma }))} />

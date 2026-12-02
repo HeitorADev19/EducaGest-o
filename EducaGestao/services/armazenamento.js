@@ -43,6 +43,8 @@ function migrarDadosIniciais(dados) {
   }
   const disciplinas = dados.disciplinas || [];
   const planejamentos = dados.planejamentos || [];
+  const diario = dados.diario || [];
+  const frequencias = dados.frequencias || [];
   const idsHorariosDemonstracaoAntigos = new Set(Array.from({ length: 15 }, (_, indice) => `ha${indice + 1}`));
   const idsHorariosDemonstracao = new Set(iniciais.horariosAula.map((horario) => horario.id));
   const horariosAula = (dados.horariosAula || []).filter((horario) => (
@@ -59,6 +61,8 @@ function migrarDadosIniciais(dados) {
     turmas: turmasComSementes,
     disciplinas: [...disciplinas, ...iniciais.disciplinas.filter((disciplina) => !disciplinas.includes(disciplina))],
     planejamentos: [...planejamentos, ...iniciais.planejamentos.filter((plano) => !planejamentos.some((item) => item.id === plano.id))],
+    diario: [...diario, ...iniciais.diario.filter((registro) => !diario.some((item) => item.id === registro.id))],
+    frequencias: [...frequencias, ...iniciais.frequencias.filter((chamada) => !frequencias.some((item) => item.id === chamada.id))],
     horariosAula: [...horariosAula, ...iniciais.horariosAula],
     versaoDadosIniciais: VERSAO_DADOS_INICIAIS,
   };

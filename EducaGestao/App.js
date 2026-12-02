@@ -20,7 +20,9 @@ const CHAVE_TEMA = '@educagestao/tema-v1';
 const telasPorPerfil = {
   Professor: ['Painel', 'Planejamento', 'Frequência', 'Diário', 'Calendário', 'Reservas'],
   Coordenador: ['Painel', 'Coordenação', 'Planejamento', 'Frequência', 'Diário', 'Calendário', 'Reservas', 'Relatórios'],
+  Coordenadora: ['Painel', 'Coordenação', 'Planejamento', 'Frequência', 'Diário', 'Calendário', 'Reservas', 'Relatórios'],
   Gestor: ['Painel', 'Coordenação', 'Planejamento', 'Frequência', 'Diário', 'Calendário', 'Reservas', 'Cadastros', 'Relatórios'],
+  Diretor: ['Painel', 'Coordenação', 'Planejamento', 'Frequência', 'Diário', 'Calendário', 'Reservas', 'Cadastros', 'Relatórios'],
 };
 
 export default function App() {

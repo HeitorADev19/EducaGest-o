@@ -60,8 +60,8 @@ export function Planejamento({ dados, usuario, atualizar }) {
   const excluir = (id) => Alert.alert('Excluir planejamento?', 'Esta ação não pode ser desfeita.', [{ text: 'Cancelar' }, { text: 'Excluir', style: 'destructive', onPress: () => atualizar('planejamentos', (lista) => lista.filter((p) => p.id !== id)) }]);
   return (
     <View>
-      <Text style={styles.heading}>Planejamento docente</Text><Text style={styles.subheading}>Organize objetivos, recursos e aulas por turma.</Text>
-      <View style={styles.card}>
+      <Text style={styles.heading}>Planejamento docente</Text><Text style={styles.subheading}>{proprio ? 'Organize objetivos, recursos e aulas por turma.' : 'Consulte os planejamentos enviados por todas as turmas.'}</Text>
+      {proprio && <View style={styles.card}>
         <Text style={styles.sectionTitle}>{editando ? 'Editar planejamento' : 'Novo planejamento'}</Text>
         <SeletorCompacto label="Turma" value={form.turma} opcoes={opcoesTurmaFormulario} placeholder="Selecione a turma" onChange={(v) => alterar('turma', v)} />
         {form.turma && <>
@@ -77,7 +77,7 @@ export function Planejamento({ dados, usuario, atualizar }) {
           </SecaoRecolhivel>
           <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}><Botao titulo={editando ? 'Salvar alterações' : 'Enviar planejamento'} onPress={salvar} />{editando && <Botao titulo="Cancelar" variante="secundario" onPress={() => { setEditando(null); setForm(vazio); }} />}</View>
         </>}
-      </View>
+      </View>}
       <Text style={styles.sectionTitle}>Planejamentos anteriores</Text>
       <SeletorCompacto label="Ano" value={filtroAno} opcoes={opcoesAno} onChange={setFiltroAno} />
       <SeletorCompacto label="Turma" value={filtroSecao} opcoes={opcoesSecao} onChange={setFiltroSecao} />

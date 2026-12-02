@@ -5,7 +5,7 @@ import { colors, styles } from '../styles';
 const perfis = [
   { perfil: 'Professor', nome: 'Letícia Aguiar', email: 'leticia@educagestao.demo', iniciais: 'LA' },
   { perfil: 'Coordenadora', nome: 'Karine', email: 'coordenacao@educagestao.demo', iniciais: 'Ka' },
-  { perfil: 'Diretor', nome: 'Carlos', email: 'gestor@educagestao.demo', iniciais: 'Ca' },
+  { perfil: 'Diretor', nome: 'Carlos', email: 'diretor@educagestao.demo', iniciais: 'Ca' },
 ];
 
 export function Login({ onEntrar, tema, onAlternarTema, erroPreferencia }) {

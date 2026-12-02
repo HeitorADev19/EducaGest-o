@@ -1,7 +1,7 @@
 import { decomporTurma } from '../utils/turmas';
 
 const hoje = new Date();
-export const VERSAO_DADOS_INICIAIS = 11;
+export const VERSAO_DADOS_INICIAIS = 12;
 const dataRelativa = (dias) => {
   const data = new Date(hoje);
   data.setDate(data.getDate() + dias);
@@ -9,7 +9,7 @@ const dataRelativa = (dias) => {
 };
 
 const professoresIniciais = [
-  { id: 'p1', nome: 'Letícia Almeida', disciplina: 'Matemática' },
+  { id: 'p1', nome: 'Letícia Aguiar', disciplina: 'Matemática' },
   { id: 'p2', nome: 'Marcos Vinícius', disciplina: 'Ciências' },
   { id: 'p3', nome: 'Renata Carvalho', disciplina: 'Língua Portuguesa' },
   { id: 'p4', nome: 'Juliana Nascimento', disciplina: 'História' },
@@ -147,6 +147,40 @@ const criarAlunosIniciais = () => [
   }),
 ];
 
+const criarDiarioDemonstracao = () => [{
+  id: 'di-demo-pl3',
+  planejamentoId: 'pl3',
+  professor: 'Renata Carvalho',
+  turma: '5º Ano A',
+  disciplina: 'Língua Portuguesa',
+  data: dataRelativa(-2),
+  conteudo: 'Leitura compartilhada e identificação de informações explícitas no texto trabalhado.',
+  observacoes: 'A turma concluiu uma atividade em duplas; alguns alunos precisarão de retomada.',
+  realizada: true,
+  demonstracao: true,
+}];
+
+const criarFrequenciasDemonstracao = () => {
+  const turma = '5º Ano A';
+  const alunos = criarAlunosIniciais().filter((aluno) => aluno.turma === turma);
+  const indiceAusente = alunos.length - 2;
+  return [{
+    id: 'ch-demo-pl3',
+    planejamentoId: 'pl3',
+    turma,
+    data: dataRelativa(-2),
+    professor: 'Renata Carvalho',
+    demonstracao: true,
+    registros: alunos.map((aluno, indice) => ({
+      alunoId: aluno.id,
+      nome: aluno.nome,
+      matricula: aluno.matricula,
+      presente: indice !== indiceAusente,
+      justificativa: indice === indiceAusente ? 'Consulta médica.' : '',
+    })),
+  }];
+};
+
 export const criarDadosIniciais = () => ({
   versaoDadosIniciais: VERSAO_DADOS_INICIAIS,
   alunos: criarAlunosIniciais(),
@@ -163,14 +197,15 @@ export const criarDadosIniciais = () => ({
   planejamentos: [
     { id: 'pl1', professor: 'Letícia Aguiar', turma: '5º Ano A', disciplina: 'Matemática', data: dataRelativa(2), horario: '09:00', conteudo: 'Frações no cotidiano', objetivos: 'Comparar frações e resolver situações-problema.', metodologia: 'Resolução colaborativa com representação visual.', recursosDidaticos: 'Cartazes, caderno e projetor', sala: 'Sala 5A', observacoes: 'Plano demonstrativo para a apresentação.', status: 'Pendente' },
     { id: 'pl2', professor: 'Marcos Vinícius', turma: '4º Ano B', disciplina: 'Ciências', data: dataRelativa(1), horario: '10:00', conteudo: 'Ciclo da água', objetivos: 'Reconhecer etapas do ciclo da água.', metodologia: 'Experimento guiado e conversa coletiva.', recursosDidaticos: 'Imagens e recipiente transparente', sala: 'Sala 4B', observacoes: '', status: 'Aprovado' },
-    { id: 'pl3', professor: 'Renata Carvalho', turma: '5º Ano A', disciplina: 'Língua Portuguesa', data: dataRelativa(-2), horario: '08:00', conteudo: 'Leitura e compreensão', objetivos: 'Identificar informações explícitas em um texto.', metodologia: 'Leitura compartilhada.', recursosDidaticos: 'Livro de leitura', sala: 'Sala 5A', observacoes: '', status: 'Enviado' },
+    { id: 'pl3', professor: 'Renata Carvalho', turma: '5º Ano A', disciplina: 'Língua Portuguesa', data: dataRelativa(-2), horario: '08:00', conteudo: 'Leitura e compreensão', objetivos: 'Identificar informações explícitas em um texto.', metodologia: 'Leitura compartilhada.', recursosDidaticos: 'Livro de leitura', sala: 'Sala 5A', observacoes: '', status: 'Enviado', demonstracao: true },
     { id: 'pl4', professor: 'Juliana Nascimento', turma: '4º Ano B', disciplina: 'História', data: dataRelativa(3), horario: '11:00', conteudo: 'Memórias da comunidade', objetivos: 'Reconhecer diferentes fontes de memória local.', metodologia: 'Roda de conversa e análise de fotografias.', recursosDidaticos: 'Fotografias e caderno', sala: 'Sala 4B', observacoes: '', status: 'Aprovado' },
     { id: 'pl5', professor: 'Pedro Henrique', turma: '5º Ano A', disciplina: 'Geografia', data: dataRelativa(5), horario: '13:30', conteudo: 'Paisagens e transformações', objetivos: 'Identificar mudanças nas paisagens ao longo do tempo.', metodologia: 'Observação de imagens e atividade em grupo.', recursosDidaticos: 'Mapas e imagens', sala: 'Sala 5A', observacoes: '', status: 'Aprovado' },
     { id: 'pl6', professor: 'Camila Torres', turma: '4º Ano B', disciplina: 'Arte', data: dataRelativa(7), horario: '14:00', conteudo: 'Cores e formas', objetivos: 'Experimentar composições com cores e formas geométricas.', metodologia: 'Criação artística individual e apreciação coletiva.', recursosDidaticos: 'Papel, lápis de cor e formas recortadas', sala: 'Sala 4B', observacoes: '', status: 'Aprovado' },
     ...criarPlanejamentosCompletos(),
   ],
   horariosAula: criarHorariosAula(),
-  frequencias: [], diario: [],
+  frequencias: criarFrequenciasDemonstracao(),
+  diario: criarDiarioDemonstracao(),
   eventos: [
     { id: 'e1', titulo: 'Reunião pedagógica', data: dataRelativa(4), tipo: 'Reunião', descricao: 'Encontro mensal da equipe escolar.' },
     { id: 'e2', titulo: 'Feira de leitura', data: dataRelativa(9), tipo: 'Evento', descricao: 'Atividade de integração das turmas.' },
